@@ -152,15 +152,59 @@ To reproduce the analysis reports, run `python main.py`; to regenerate visualiza
 
 ## Limitations
 
-- All accident data is synthetic. Scores, risk classes, and alert messages are demonstration outputs and must not be used to make real road-safety or driving decisions.
-- The HS01/HS02/HS03 speeds (40/50/60 km/h) are configurable demo thresholds, not official speed limits. The code compares rounded speed with each threshold; speed measurement and threshold choices have not been safety validated.
-- OSM road geometries are mapped data, not surveyed or authoritative centrelines. The road-offset checks do not validate the road geometry or synthetic records against real conditions.
-- KDE bandwidth, cell size, DBSCAN parameters, and hotspot scoring are modeling choices and have not been calibrated against observed crash records. DBSCAN uses projected straight-line distance rather than distance along a road network.
-- The deployed app is a static GitHub Pages demonstration. It has bundled data and client-side GPS alerts, but no live crash feed, production API, server-side processing, or configured GeoServer service.
-- Browser GPS needs permission and a secure context, and location quality varies by device. Alerts are paused when GPS accuracy is worse than 30 m. Browser pages cannot guarantee background tracking when closed or the device is locked; screen wake lock support varies.
-- Voice depends on browser/device speech support and user settings. If speed is unavailable, the app allows voice alerts under its fail-safe rule; text alerts remain available when voice is switched off.
-- Basemap tiles and external web libraries may not load offline. `outputs/` also contains historical runs; use each output set with its matching inputs and parameters.
+- **Unavailability of authoritative accident datasets:** The analysis uses synthetic accident records because sufficiently detailed, reliable, geo-referenced real-world accident datasets for this corridor were unavailable. Consequently, the records do not establish actual crash locations or frequencies.
+- **Limited availability of verified accident reports:** Authentic historical reports, precise coordinates, consistent severity classifications, and supporting field information were not sufficiently accessible for the study area. Identified hotspots therefore cannot be confirmed against official accident records.
+- **Lack of real-world validation:** The generated hotspots, relative risk scores, risk categories, and alerts have not been validated against observed accident occurrences or assessed through a real-world road-safety evaluation.
+- **Analytical calibration:** KDE bandwidth and grid resolution, DBSCAN parameters, and risk-scoring weights are demonstration configurations. They require calibration and sensitivity assessment using authoritative accident data and other suitable real-world evidence. DBSCAN uses projected straight-line distance rather than distance along a road network.
+- **Road network accuracy:** The project uses OpenStreetMap road geometries that have not been independently surveyed or verified against authoritative road-centreline data. The recorded point-to-road offsets show proximity to the supplied geometries only; they do not establish the accuracy of those geometries or the synthetic records in the field.
+- **Speed thresholds:** HS01/HS02/HS03 recommendations (40/50/60 km/h) are configurable demonstration values, not officially prescribed speed limits. The application compares rounded speed with these values, and neither the thresholds nor the alert policy has been validated for operational driving.
+- **Live data and infrastructure:** The GitHub Pages deployment is a static prototype that uses bundled data and browser-based GPS functionality. It does not integrate live accident feeds, a production backend or API, server-side processing, or a configured GeoServer service.
+- **Device and browser dependencies:** GPS requires browser permission and a secure context. Position accuracy, availability of a usable speed reading, browser lifecycle behavior, wake-lock support, and speech synthesis vary by device and browser. Hotspot alerts pause when reported GPS accuracy is worse than 30 m; tracking cannot be guaranteed when the page is closed or suspended in the background.
+- **External service dependencies:** Basemap tiles and some web libraries load from external services and may be unavailable without an internet connection. Browser voice alerts also depend on device and browser speech support and user settings.
+- **Output provenance:** `outputs/` contains historical runs made with different input sets. Each output set should be interpreted with its matching dataset and parameters; reference-line and road-aligned outputs should not be combined.
+- **Hazard-monitoring scope:** The current prototype focuses on synthetic accident hotspot analysis. It is not a comprehensive or continuously updated system for monitoring road damage, weather impacts, construction, closures, emergencies, or other changing road hazards.
+
+These limitations primarily reflect the unavailability of authoritative datasets, supporting information, verified road geometry, and validation evidence for the selected corridor. They describe the scope and evidence available to the project and should not be interpreted as failures of the implemented software workflow.
+
+## Prototype Declaration
+
+AcciAlert is an experimental academic proof-of-concept and demonstration prototype developed to demonstrate spatial accident hotspot analysis, Web GIS visualization, GPS-based proximity detection, and speed-aware visual and voice alerts. Its analysis pipeline, bundled map data, GPS functions, and alert behavior are intended for academic demonstration and evaluation.
+
+The current accident records are synthetic. Hotspot locations, scores, classifications, and speed recommendations are demonstration results; the system has not been validated as an operational road-safety warning service using authoritative real-world accident and road-condition data. The configured speeds are not official speed limits. AcciAlert is not a replacement for official traffic information, road authorities, or actual driving judgement.
+
+## Future Scope
+
+The following items are proposed enhancements and are not implemented in the current prototype.
+
+### A. Comprehensive Multi-Hazard Road Safety Monitoring
+
+Expand AcciAlert beyond accident hotspots to identify and communicate conditions that may cause accidents or make roads unsafe. Possible categories include potholes, damaged surfaces, cracks, and road subsidence; dangerous road edges and damaged or unexpected speed humps; fallen trees, branches, rocks, soil, and landslide debris; road construction, maintenance, excavation, lane closures, and diversions; flooding, waterlogging, and other severe weather impacts; storms, strong winds, and other hazardous environmental conditions; accidents, vehicle breakdowns, traffic obstructions, and other road emergencies. These examples are not exhaustive. The system should support additional categories as new requirements and hazards are identified.
+
+### B. Authority and Community-Based Hazard Reporting Dashboard
+
+Develop a reporting dashboard for authorized police personnel, Motor Vehicles Department (MVD) officials, local authorities, disaster-management personnel, and verified community contributors. A proposed reporting workflow would let a contributor:
+
+1. Select a hazard category.
+2. Automatically capture the contributor's current GPS location.
+3. Adjust the captured location if necessary.
+4. Select a severity level: Low, Medium, High, or Critical.
+5. Have the system automatically generate a geographical warning buffer using predefined settings for the selected hazard category and severity.
+6. Submit and publish the hazard report.
+
+The contributor would select the severity; the system would determine the buffer distance from the configured hazard-category and severity combination. No manual buffer drawing is part of this proposed workflow. Published hazards could be stored as spatial features and managed through appropriate authority or moderation processes to verify reports, update hazard information, mark hazards resolved, and remove resolved or expired reports.
+
+### C. GPS-Based Hazard Proximity Alerts and User Preferences
+
+When a user approaches or enters a reported hazard's corresponding buffer zone, the existing GPS proximity-detection mechanism could trigger relevant visual and voice warnings, following the general approach used for the current accident-hotspot alerts. Allow users to receive alerts for all available hazard categories or choose individual categories; notifications would follow those preferences and the proximity rules for active hazards.
+
+### D. Intelligent Safe-Route Recommendation
+
+Develop a route recommendation feature that considers active accident hotspots, reported road hazards, construction zones, road closures, and disaster-affected areas. Using available road-network information and hazard locations, AcciAlert could compare routes to a user's destination and recommend the safest available option by prioritizing avoidance of known hazardous areas while also considering road accessibility and travel distance. Route recommendations should update as hazards are reported or resolved. This would estimate relative exposure to known hazards; it could not guarantee a completely safe route.
+
+### E. Integration of Authoritative Datasets and Analytical Improvements
+
+Replace or supplement the synthetic accident records with reliable, authoritative, geographically referenced datasets from relevant government departments, road authorities, and other verified sources. Future integration may update accident records and road geometries; incorporate additional road-hazard datasets; adjust analytical parameters and hotspot scoring to suit new data; and recalibrate and validate hotspot detection and classification against verified accident information. Data schemas and the analysis workflow may need adaptation to support additional hazard categories. The project should build on its existing separation of inputs, configuration, analysis, and web visualization so these additions can be made without rebuilding the entire application and analytical workflow from scratch.
 
 ## License and attribution
 
-No repository license is specified. Add a license before granting reuse or redistribution permissions. Retain applicable OpenStreetMap attribution and follow the OSM data terms when reusing the road data.
+No repository-level license is specified; this README does not grant a license to the project's code, assets, or synthetic datasets. The road data is derived from OpenStreetMap, whose data is available under the Open Data Commons Open Database License (ODbL). When using or redistributing OSM data, provide attribution to OpenStreetMap and its contributors and follow the applicable ODbL terms. See the [OpenStreetMap Copyright and License page](https://www.openstreetmap.org/copyright) and the [ODbL 1.0 legal text](https://opendatacommons.org/licenses/odbl/1-0/) for attribution and licensing requirements.
